@@ -3,9 +3,9 @@
 Een spring-spelletje in de sneeuw: de auto rijdt vanzelf, tik om over sneeuwpoppen,
 pinguïns, kerstbomen, rollende sneeuwballen en ijsblokken te springen en pak de sterren.
 
-- **Spelen** (kindermodus): rustig tempo, lage obstakels, en je mag in de lucht nog 2x extra
+- **Kleine mensen-modus** (groene knop): rustig tempo, lage obstakels, en je mag in de lucht nog 2x extra
   springen. Nooit game over: bots je, dan valt het obstakel uit elkaar in sneeuw en rijd je door.
-- **Papa-modus**: sneller (en steeds sneller), hogere obstakels, één sprong, bij botsing af. Met record.
+- **Normale mensen-modus** (moeilijk): sneller (en steeds sneller), hogere obstakels, één sprong, bij botsing af. Met record.
 - Bij **40 punten**: confetti en "Thijs wordt 40! Hiep hiep hoera!".
 
 Besturing: tik/klik op het scherm, of spatiebalk / pijltje omhoog.
