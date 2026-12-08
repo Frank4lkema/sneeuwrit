@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#7ec8f5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Thijs wordt 40! ❄️</title>
+  <link rel="icon" type="image/png" href="assets/car.png">
+  <link rel="apple-touch-icon" href="assets/car.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <button id="btnHome" class="round" aria-label="Terug naar menu">🏠</button>
+    <button id="btnSound" class="round" aria-label="Geluid aan/uit">🔊</button>
+  </div>
+
+  <div id="menu" class="overlay">
+    <div class="panel">
+      <img src="assets/car.png" alt="" class="hero">
+      <h1><span class="naam">Thijs</span> wordt 40!</h1>
+      <p class="sub">Spring met de auto over de sneeuwpoppen ☃️ en pak alle sterren ⭐</p>
+      <button id="btnKids" class="btn big">▶&nbsp; Spelen</button>
+      <button id="btnPapa" class="btn small">😎 Papa-modus <span class="muted">(moeilijk)</span></button>
+      <p class="hint">Tik op het scherm (of druk op de spatiebalk) om te springen</p>
+      <p class="best hidden">🏆 Record Papa-modus: <b id="bestMenu">0</b></p>
+    </div>
+  </div>
+
+  <div id="over" class="overlay hidden">
+    <div class="panel">
+      <h2>Boem! 💥</h2>
+      <p class="score-line">Score: <b id="scoreOver">0</b></p>
+      <p class="score-line">🏆 Record: <b id="bestOver">0</b></p>
+      <p id="newBest" class="hidden">Nieuw record! 🎉</p>
+      <button id="btnAgain" class="btn big">🔁 Nog een keer</button>
+      <button id="btnMenu" class="btn small">🏠 Menu</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
