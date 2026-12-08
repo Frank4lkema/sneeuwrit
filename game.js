@@ -90,11 +90,46 @@
   // ================== Geluid (WebAudio, geen bestanden nodig) ==================
   let actx = null;
   let muted = localStorage.getItem('papa40-muted') === '1';
+
+  // Achtergrondmuziek. Loopt via WebAudio zodat het volume ook op iPhone/iPad werkt.
+  const MUSIC_VOL = 0.35;
+  const music = new Audio('assets/music.mp3');
+  music.loop = true;
+  music.preload = 'auto';
+  let musicGain = null, musicWanted = false, duckTimer = 0;
+
   function ensureAudio() {
     if (!actx) {
       try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; }
+      if (actx) {
+        try {
+          musicGain = actx.createGain();
+          musicGain.gain.value = MUSIC_VOL;
+          actx.createMediaElementSource(music).connect(musicGain).connect(actx.destination);
+        } catch (e) { musicGain = null; music.volume = MUSIC_VOL; }
+      } else {
+        music.volume = MUSIC_VOL;
+      }
     }
     if (actx && actx.state === 'suspended') actx.resume();
+  }
+  function setMusicVolume(v) {
+    if (musicGain) musicGain.gain.setTargetAtTime(v, actx.currentTime, 0.15);
+    else music.volume = v;
+  }
+  function syncMusic() {
+    if (musicWanted && !muted && !document.hidden) {
+      const p = music.play();
+      if (p) p.catch(() => {});
+    } else {
+      music.pause();
+    }
+  }
+  // Muziek even zachter, zodat het feestgeluid bij 40 punten goed te horen is.
+  function duckMusic(seconds) {
+    setMusicVolume(MUSIC_VOL * 0.25);
+    clearTimeout(duckTimer);
+    duckTimer = setTimeout(() => setMusicVolume(MUSIC_VOL), seconds * 1000);
   }
   function tone(freq, dur, type = 'sine', vol = 0.15, slideTo = null, delay = 0) {
     if (muted || !actx) return;
@@ -195,6 +230,8 @@
 
   function startGame(key) {
     ensureAudio();
+    musicWanted = true;
+    syncMusic();
     modeKey = key;
     mode = MODES[key];
     state = 'ready';
@@ -317,6 +354,7 @@
       celebrated = true;
       banner = 6;
       sfx.party();
+      duckMusic(3.5);
       burstConfetti(260);
     } else if (score % 10 === 0) {
       sfx.yay();
@@ -928,13 +966,14 @@
     localStorage.setItem('papa40-muted', muted ? '1' : '0');
     syncSound();
     ensureAudio();
+    syncMusic();
   });
   // Knoppen niet laten "doortikken" naar het canvas.
   document.querySelectorAll('button').forEach((b) => b.addEventListener('pointerdown', (e) => e.stopPropagation()));
 
   // ================== Loop ==================
   let lastTime = performance.now();
-  document.addEventListener('visibilitychange', () => { lastTime = performance.now(); });
+  document.addEventListener('visibilitychange', () => { lastTime = performance.now(); syncMusic(); });
   function frame(now) {
     const dt = Math.min(0.033, Math.max(0, (now - lastTime) / 1000));
     lastTime = now;
@@ -943,7 +982,7 @@
     requestAnimationFrame(frame);
   }
   if (params.has('debug')) {
-    window.__dbg = { get: () => ({ car, obstacles, score, state, speed }), jump, startGame };
+    window.__dbg = { get: () => ({ car, obstacles, score, state, speed }), jump, startGame, music };
   }
   showMenu();
   requestAnimationFrame(frame);
