@@ -29,7 +29,8 @@
     },
   };
 
-  const SOORTEN = ['sneeuwpop', 'pinguin', 'boom', 'sneeuwbal', 'ijs'];
+  // 'doodle' staat er twee keer in, zodat de hondjes vaker langskomen.
+  const SOORTEN = ['sneeuwpop', 'pinguin', 'boom', 'sneeuwbal', 'ijs', 'doodle', 'doodle'];
   const AANMOEDIGING = ['Goed zo!', 'Super!', 'Wauw!', 'Toppie!', 'Knap hoor!', 'Yes!', 'Hop!'];
   const CONFETTI_KLEUREN = ['#e63946', '#ffd23f', '#4cd964', '#3a86ff', '#ff70a6', '#9b5de5'];
 
@@ -43,6 +44,13 @@
 
   const carImg = new Image();
   carImg.src = 'assets/car.png';
+
+  // Doodle-hondjes (publiek domein, openclipart.org/detail/315492): een bruine en een beige.
+  const DOODLE_IMGS = ['assets/doodle-bruin.svg', 'assets/doodle-beige.svg'].map((src) => {
+    const img = new Image();
+    img.src = src;
+    return img;
+  });
 
   // ================== Helpers ==================
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -284,6 +292,11 @@
       case 'pinguin': o.h = groot ? rand(85, 115) : rand(65, 85); o.w = o.h * 0.8; break;
       case 'boom': o.h = groot ? rand(115, 150) : rand(85, 110); o.w = o.h * 0.62; break;
       case 'sneeuwbal': o.r = groot ? rand(38, 50) : rand(30, 38); o.h = o.r * 2; o.w = o.r * 2; break;
+      case 'doodle':
+        o.h = groot ? rand(85, 115) : rand(65, 88);
+        o.w = o.h * 117 / 115;
+        o.variant = Math.floor(Math.random() * DOODLE_IMGS.length);
+        break;
       default: // ijsblokken
         o.cols = groot ? (Math.random() < 0.5 ? 1 : 2) : 1;
         o.rows = groot ? (Math.random() < 0.5 ? 1 : 2) : 1;
@@ -315,6 +328,7 @@
       case 'pinguin': return { x: cx - o.h * 0.27, y: BASE - o.h * 0.85, w: o.h * 0.54, h: o.h * 0.85 };
       case 'boom': return { x: cx - o.h * 0.17, y: BASE - o.h * 0.72, w: o.h * 0.34, h: o.h * 0.72 };
       case 'sneeuwbal': return { x: cx - o.r * 0.75, y: BASE - o.r * 1.6, w: o.r * 1.5, h: o.r * 1.6 };
+      case 'doodle': return { x: cx - o.w * 0.36, y: BASE - o.h * 0.82, w: o.w * 0.72, h: o.h * 0.82 };
       default: return { x: cx - o.w / 2 + 5, y: BASE - o.h + 5, w: o.w - 10, h: o.h - 5 };
     }
   }
@@ -795,12 +809,27 @@
     rr(left - 3, BASE - o.rows * 52 - 6, o.w + 6, 12, 6); ctx.fill();
   }
 
+  function drawDoodle(o) {
+    shadow(o.cx, o.w * 0.8);
+    const img = DOODLE_IMGS[o.variant];
+    // klein huppeltje, alsof het hondje blij staat te wachten
+    const hop = Math.abs(Math.sin(t * 5 + o.seed)) * 5;
+    const x = o.cx - o.w / 2, y = BASE - o.h * 0.97 - hop;
+    if (img.complete && img.naturalWidth) {
+      ctx.drawImage(img, x, y, o.w, o.h);
+    } else {
+      ctx.fillStyle = o.variant ? '#EED9B6' : '#D79F7E';
+      ellipse(o.cx, BASE - o.h / 2, o.w / 2, o.h / 2);
+    }
+  }
+
   function drawObstacle(o) {
     switch (o.soort) {
       case 'sneeuwpop': drawSneeuwpop(o); break;
       case 'pinguin': drawPinguin(o); break;
       case 'boom': drawBoom(o); break;
       case 'sneeuwbal': drawSneeuwbal(o); break;
+      case 'doodle': drawDoodle(o); break;
       default: drawIjs(o);
     }
   }
